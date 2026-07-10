@@ -1,25 +1,25 @@
 # PAT, Spaces Key and Project (DigitalOcean foundations)
 
-Lab Terraform minh hoa **access control THUC TE** cua DigitalOcean — doi chieu thang
-voi IAM AWS de thay DO **thieu** gi va **don gian** o cho nao:
+A Terraform lab illustrating the **REAL access control** of DigitalOcean — side by
+side with AWS IAM to show what DO **lacks** and where it is **simpler**:
 
-- **PAT (Personal Access Token) scope** = CREDENTIAL (env `DIGITALOCEAN_TOKEN`), **KHONG** o trong `.tf`.
-- **Spaces key + grant `{bucket, permission}`** = quyen S3 API len Spaces, least-privilege theo TUNG bucket.
-- **Project + project_resources** = GOM NHOM hanh chinh, **KHONG** phai security boundary.
+- **PAT (Personal Access Token) scope** = a CREDENTIAL (env `DIGITALOCEAN_TOKEN`), **NOT** in `.tf`.
+- **Spaces key + grant `{bucket, permission}`** = S3 API permission on Spaces, least-privilege per bucket.
+- **Project + project_resources** = ADMINISTRATIVE grouping, **NOT** a security boundary.
 
-DO **KHONG co**: assume-role, workload-identity federation, org-level SCP,
-permission boundary, KMS rieng cho IAM. It knob hon = it cho vao chan hon.
+DO has **NONE of**: assume-role, workload-identity federation, org-level SCP,
+permission boundary, dedicated KMS for IAM. Fewer knobs means fewer ways to shoot your own foot.
 
 ## Files
 
-| File | Vai tro |
+| File | Role |
 | --- | --- |
-| `providers.tf` | digitalocean provider + version pin; doc token/spaces key tu env |
+| `providers.tf` | digitalocean provider + version pin; reads token/spaces key from env |
 | `variables.tf` | name_prefix, spaces_region, project_environment |
-| `main.tf` | 2 Spaces bucket + 3 Spaces key (grant khac nhau) + project + project_resources |
+| `main.tf` | 2 Spaces buckets + 3 Spaces keys (different grants) + project + project_resources |
 | `outputs.tf` | project id/owner, bucket urn, access key (secret = sensitive) |
 
-## Chay luong cuc bo (khong can credential)
+## Run the local flow (no credentials needed)
 
 ```bash
 terraform fmt -check -diff
@@ -27,11 +27,11 @@ terraform init
 terraform validate
 ```
 
-## Apply (can credential DigitalOcean)
+## Apply (requires DigitalOcean credentials)
 
 ```bash
-export DIGITALOCEAN_TOKEN=...           # PAT control-plane (bat buoc)
-export SPACES_ACCESS_KEY_ID=...         # chi can de tao/doc Spaces
+export DIGITALOCEAN_TOKEN=...           # control-plane PAT (required)
+export SPACES_ACCESS_KEY_ID=...         # only needed to create/read Spaces
 export SPACES_SECRET_ACCESS_KEY=...
 
 terraform apply -auto-approve

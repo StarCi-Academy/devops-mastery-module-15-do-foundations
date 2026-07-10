@@ -1,12 +1,12 @@
-# providers.tf — DigitalOcean foundations: access control THUC TE cua DO.
-# Bai nay day SU THAT trung thuc ve DO so voi AWS/GCP/Azure:
-#   - DO DON GIAN HON nhieu: KHONG co assume-role / workload-identity federation,
-#     KHONG co org-level SCP, KHONG co permission boundary, KHONG co KMS rieng cho IAM.
-#   - "Access control" thuc te cua DO = 3 thu:
-#       1. PAT (Personal Access Token) scope  -> la CREDENTIAL, KHONG khai bao trong .tf
-#       2. Spaces key + grant {bucket, permission} -> dieu khien quyen S3 API len Spaces
-#       3. Project -> gom nhom HANH CHINH (grouping), KHONG phai security boundary
-#   - It knob hon dong nghia it cho ban vao chan hon, nhung cung it lop phong thu hon.
+# providers.tf — DigitalOcean foundations: the REAL access control of DO.
+# This lab teaches the honest TRUTH about DO versus AWS/GCP/Azure:
+#   - DO is MUCH SIMPLER: NO assume-role / workload-identity federation,
+#     NO org-level SCP, NO permission boundary, NO dedicated KMS for IAM.
+#   - DO's real "access control" is only 3 things:
+#       1. PAT (Personal Access Token) scope  -> a CREDENTIAL, NOT declared in .tf
+#       2. Spaces key + grant {bucket, permission} -> controls S3 API access to Spaces
+#       3. Project -> ADMINISTRATIVE grouping, NOT a security boundary
+#   - Fewer knobs means fewer ways to shoot your own foot, but also fewer layers of defense.
 terraform {
   required_version = ">= 1.5"
   required_providers {
@@ -17,13 +17,13 @@ terraform {
   }
 }
 
-# Provider digitalocean doc credential theo bien moi truong, KHONG hardcode trong .tf:
-#   - token            <- DIGITALOCEAN_TOKEN  (PAT control-plane, BAT BUOC cho moi resource)
-#   - spaces_access_id <- SPACES_ACCESS_KEY_ID  (chi can khi doc/ghi NOI DUNG bucket qua S3 API)
+# The digitalocean provider reads credentials from environment variables, never hardcoded in .tf:
+#   - token            <- DIGITALOCEAN_TOKEN  (control-plane PAT, REQUIRED for every resource)
+#   - spaces_access_id <- SPACES_ACCESS_KEY_ID  (only needed to read/write bucket CONTENT via the S3 API)
 #   - spaces_secret_key<- SPACES_SECRET_ACCESS_KEY
-# KHAC AWS/Azure: DO KHONG co assume-role / SP federation. Token = chia khoa, scope cua no
-# (read-only hay full-access) la dieu DUY NHAT gioi han quyen control-plane — va scope do
-# nam o CREDENTIAL, khong phai trong file Terraform.
+# Unlike AWS/Azure: DO has NO assume-role / SP federation. The token is the key, and its scope
+# (read-only or full-access) is the ONLY thing limiting control-plane permission — and that scope
+# lives in the CREDENTIAL, not in the Terraform files.
 provider "digitalocean" {
-  # token / spaces_access_id / spaces_secret_key deu doc tu env (xem README).
+  # token / spaces_access_id / spaces_secret_key are all read from env (see README).
 }

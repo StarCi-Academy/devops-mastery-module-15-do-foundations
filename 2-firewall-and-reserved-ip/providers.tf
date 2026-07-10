@@ -1,12 +1,12 @@
 # providers.tf — DigitalOcean foundations: Cloud Firewall + Reserved IP.
-# Bai nay day SU THAT trung thuc ve DO so voi AWS/GCP/Azure:
-#   - Network access control cua DO = Cloud Firewall: mot resource DUY NHAT gom
-#     inbound_rule + outbound_rule, gan vao droplet theo droplet_ids HOAC tags.
-#     KHONG co Security Group + NACL hai tang nhu AWS, KHONG co NSG + ASG nhu Azure.
-#   - Reserved IP (truoc goi floating IP) = mot public IPv4 CO DINH, re-assign
-#     duoc giua cac droplet de lam failover — KHONG can xin IP moi.
-#   - It knob hon = it cho ban vao chan hon: firewall DO default-deny inbound,
-#     allow-all outbound; ban chi mo dung cong can.
+# This lesson teaches the honest TRUTH about DO versus AWS/GCP/Azure:
+#   - DO's network access control = Cloud Firewall: ONE single resource holding
+#     inbound_rule + outbound_rule, attached to droplets by droplet_ids OR tags.
+#     NO two-tier Security Group + NACL like AWS, NO NSG + ASG like Azure.
+#   - Reserved IP (formerly floating IP) = a FIXED public IPv4, re-assignable
+#     between droplets for failover — NO need to request a new IP.
+#   - Fewer knobs = fewer ways to shoot yourself in the foot: DO's firewall is
+#     default-deny inbound, allow-all outbound; you open only the ports you need.
 terraform {
   required_version = ">= 1.5"
   required_providers {
@@ -17,10 +17,10 @@ terraform {
   }
 }
 
-# Provider doc credential tu bien moi truong, KHONG hardcode trong .tf:
-#   - token <- DIGITALOCEAN_TOKEN  (PAT control-plane, BAT BUOC cho moi resource).
-# Luong fmt/validate/init chi tai plugin provider, KHONG goi DO va KHONG ton tien.
-# Chi terraform apply moi tao droplet + firewall + reserved IP that va can token.
+# The provider reads credentials from environment variables, NOT hardcoded in .tf:
+#   - token <- DIGITALOCEAN_TOKEN  (control-plane PAT, REQUIRED for every resource).
+# The fmt/validate/init flow only downloads the provider plugin, does NOT call DO and costs nothing.
+# Only terraform apply creates real droplets + firewall + reserved IP and needs the token.
 provider "digitalocean" {
-  # token doc tu env DIGITALOCEAN_TOKEN (xem README).
+  # token is read from the DIGITALOCEAN_TOKEN env var (see README).
 }

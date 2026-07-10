@@ -1,32 +1,32 @@
-# outputs.tf — gia tri in ra sau apply de quan sat 3 be mat access-control cua DO.
+# outputs.tf — values printed after apply to observe DO's 3 access-control surfaces.
 output "project_id" {
-  description = "ID cua project gom nhom hanh chinh (grouping, KHONG phai security boundary)."
+  description = "ID of the administrative-grouping project (grouping, NOT a security boundary)."
   value       = digitalocean_project.lab.id
 }
 
 output "project_owner_uuid" {
-  description = "UUID cua chu so huu project (export attribute owner_uuid)."
+  description = "UUID of the project owner (exported owner_uuid attribute)."
   value       = digitalocean_project.lab.owner_uuid
 }
 
 output "reports_bucket_urn" {
-  description = "URN cua bucket reports — dung lam phan tu trong project_resources."
+  description = "URN of the reports bucket — used as an element inside project_resources."
   value       = digitalocean_spaces_bucket.reports.urn
 }
 
 output "reports_readonly_access_key" {
-  description = "Access key ID cua Spaces key chi-doc bucket reports (least-privilege per bucket)."
+  description = "Access key ID of the read-only Spaces key on the reports bucket (least-privilege per bucket)."
   value       = digitalocean_spaces_key.reports_readonly.access_key
 }
 
-# secret_key la NHAY CAM (sensitive): chi in qua `terraform output -raw`, khong lo trong log.
+# secret_key is SENSITIVE: only printed via `terraform output -raw`, never leaked into logs.
 output "reports_readonly_secret_key" {
-  description = "Secret access key cua Spaces key chi-doc (sensitive)."
+  description = "Secret access key of the read-only Spaces key (sensitive)."
   value       = digitalocean_spaces_key.reports_readonly.secret_key
   sensitive   = true
 }
 
 output "full_access_key_id" {
-  description = "Access key ID cua Spaces key fullaccess (bucket rong = quyen toan bo Spaces)."
+  description = "Access key ID of the fullaccess Spaces key (empty bucket = access to all of Spaces)."
   value       = digitalocean_spaces_key.full_access.access_key
 }

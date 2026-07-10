@@ -1,36 +1,36 @@
-# outputs.tf — gia tri in ra sau apply de quan sat network isolation cua DO.
+# outputs.tf — values printed after apply to observe DO's network isolation.
 
 output "lab_vpc_id" {
-  description = "ID (UUID) cua custom VPC — dung lam vpc_uuid khi gan droplet/LB/DB."
+  description = "ID (UUID) of the custom VPC — used as vpc_uuid when attaching droplets/LBs/DBs."
   value       = digitalocean_vpc.lab.id
 }
 
 output "lab_vpc_ip_range" {
-  description = "CIDR thuc te cua custom VPC (dai private RFC1918 do minh chon)."
+  description = "Actual CIDR of the custom VPC (the private RFC1918 range you chose)."
   value       = digitalocean_vpc.lab.ip_range
 }
 
 output "lab_vpc_urn" {
-  description = "URN cua custom VPC — dung khi gan vao digitalocean_project."
+  description = "URN of the custom VPC — used when attaching to a digitalocean_project."
   value       = digitalocean_vpc.lab.urn
 }
 
 output "default_vpc_id" {
-  description = "ID cua DEFAULT VPC cua region (doc qua data source). Droplet khong chi dinh vpc_uuid se roi vao day."
+  description = "ID of the region's DEFAULT VPC (read via the data source). A droplet without vpc_uuid lands here."
   value       = data.digitalocean_vpc.default.id
 }
 
 output "default_vpc_ip_range" {
-  description = "CIDR ma DO TU cap cho default VPC cua region (thuong /20)."
+  description = "CIDR DO auto-assigns to the region's default VPC (usually /20)."
   value       = data.digitalocean_vpc.default.ip_range
 }
 
 output "web_private_ips" {
-  description = "Private IP (eth1) cua 2 droplet trong custom VPC — chung noi nhau qua dai nay, khong qua internet."
+  description = "Private IPs (eth1) of the 2 droplets in the custom VPC — they talk over this range, not the internet."
   value       = digitalocean_droplet.web[*].ipv4_address_private
 }
 
 output "web_public_ips" {
-  description = "Public IP (eth0) cua 2 droplet — DO cap san NIC public, khong can NAT Gateway nhu AWS."
+  description = "Public IPs (eth0) of the 2 droplets — DO provisions a public NIC, no NAT Gateway needed like AWS."
   value       = digitalocean_droplet.web[*].ipv4_address
 }

@@ -1,30 +1,30 @@
-# outputs.tf — gia tri de verify firewall + reserved IP sau khi apply.
+# outputs.tf — values to verify the firewall + reserved IP after apply.
 output "firewall_id" {
-  description = "ID cua Cloud Firewall — dung de tra cuu trang thai va rule qua doctl/API."
+  description = "ID of the Cloud Firewall — used to look up status and rules via doctl/API."
   value       = digitalocean_firewall.web.id
 }
 
 output "firewall_status" {
-  description = "Trang thai hien tai cua firewall (vd succeeded/waiting)."
+  description = "Current status of the firewall (e.g. succeeded/waiting)."
   value       = digitalocean_firewall.web.status
 }
 
 output "reserved_ip_address" {
-  description = "Public IPv4 co dinh — tro DNS hoac client vao day; failover doi droplet ben duoi ma IP khong doi."
+  description = "Fixed public IPv4 — point DNS or clients here; failover changes the droplet below with the IP unchanged."
   value       = digitalocean_reserved_ip.web.ip_address
 }
 
 output "reserved_ip_assigned_droplet_id" {
-  description = "ID cua droplet dang giu reserved IP (primary). Doi gia tri nay sang secondary de failover."
+  description = "ID of the droplet currently holding the reserved IP (primary). Change this value to secondary to fail over."
   value       = digitalocean_reserved_ip_assignment.web.droplet_id
 }
 
 output "primary_droplet_id" {
-  description = "ID droplet primary."
+  description = "Primary droplet ID."
   value       = digitalocean_droplet.primary.id
 }
 
 output "secondary_droplet_id" {
-  description = "ID droplet secondary (hot standby cho failover)."
+  description = "Secondary droplet ID (hot standby for failover)."
   value       = digitalocean_droplet.secondary.id
 }

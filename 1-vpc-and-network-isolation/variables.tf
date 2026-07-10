@@ -1,36 +1,36 @@
-# variables.tf — tham so hoa ten/region/CIDR de tranh trung khi nhieu hoc vien chung 1 team DO.
+# variables.tf — parameterize name/region/CIDR to avoid clashes when many students share one DO team.
 variable "name_prefix" {
-  description = "Tien to dat truoc ten VPC / droplet de tranh trung trong cung mot team DO."
+  description = "Prefix placed before the VPC / droplet name to avoid clashes within the same DO team."
   type        = string
   default     = "starci"
 }
 
 variable "region" {
-  description = "Region slug cua VPC va droplet (vd nyc3, sgp1). VPC cua DO la PER-REGION: mot VPC chi ton tai trong dung mot region."
+  description = "Region slug for the VPC and droplets (e.g. nyc3, sgp1). A DO VPC is PER-REGION: one VPC exists in exactly one region."
   type        = string
   default     = "sgp1"
 }
 
 variable "vpc_ip_range" {
-  description = "Dai IP private cua VPC theo CIDR (RFC1918). Theo Registry: KHONG lon hon /16 va KHONG nho hon /24, KHONG overlap voi VPC khac cung account."
+  description = "Private IP range of the VPC in CIDR notation (RFC1918). Per the Registry: no larger than /16 and no smaller than /24, non-overlapping with other VPCs in the same account."
   type        = string
   default     = "10.20.0.0/24"
 }
 
 variable "droplet_size" {
-  description = "Slug size cua droplet. s-1vcpu-1gb la size nho nhat (~$6/thang ~ $0.009/h) du cho lab."
+  description = "Droplet size slug. s-1vcpu-1gb is the smallest size (~$6/month ~ $0.009/h), enough for the lab."
   type        = string
   default     = "s-1vcpu-1gb"
 }
 
 variable "droplet_image" {
-  description = "Slug image OS cho droplet."
+  description = "OS image slug for the droplet."
   type        = string
   default     = "ubuntu-24-04-x64"
 }
 
 variable "ssh_key_fingerprint" {
-  description = "Fingerprint cua SSH key da import vao DO (tu lesson truoc). De rong de skip gan SSH key khi chi chay fmt/validate offline."
+  description = "Fingerprint of an SSH key already imported into DO (from a previous lesson). Leave empty to skip attaching an SSH key when only running fmt/validate offline."
   type        = string
   default     = ""
 }

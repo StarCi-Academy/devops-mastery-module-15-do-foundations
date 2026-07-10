@@ -1,42 +1,42 @@
-# variables.tf — tham so hoa ten/region/tag de tranh trung khi nhieu hoc vien chung 1 team DO.
+# variables.tf — parameterize name/region/tag to avoid collisions when many learners share one DO team.
 variable "name_prefix" {
-  description = "Tien to dat truoc ten droplet / firewall de tranh trung trong cung mot team DO."
+  description = "Prefix placed before droplet / firewall names to avoid collisions within one DO team."
   type        = string
   default     = "starci"
 }
 
 variable "region" {
-  description = "Region tao droplet va reserved IP (vd sgp1, nyc3, fra1). Reserved IP gan vao mot region."
+  description = "Region to create the droplets and reserved IP (e.g. sgp1, nyc3, fra1). A reserved IP is bound to one region."
   type        = string
   default     = "sgp1"
 }
 
 variable "droplet_size" {
-  description = "Slug size cua droplet. s-1vcpu-1gb la size re nhat du chay lab."
+  description = "Droplet size slug. s-1vcpu-1gb is the cheapest size sufficient to run the lab."
   type        = string
   default     = "s-1vcpu-1gb"
 }
 
 variable "droplet_image" {
-  description = "Image slug cho droplet. ubuntu-22-04-x64 la LTS pho bien."
+  description = "Image slug for the droplet. ubuntu-22-04-x64 is a common LTS."
   type        = string
   default     = "ubuntu-22-04-x64"
 }
 
 variable "web_tag" {
-  description = "Ten tag gom nhom cac droplet web. Firewall ap rule theo tag nay thay vi liet ke tung droplet ID."
+  description = "Name of the tag grouping the web droplets. The firewall applies rules by this tag instead of listing each droplet ID."
   type        = string
   default     = "starci-web"
 }
 
 variable "admin_ip_cidr" {
-  description = "CIDR IP cua admin duoc phep SSH (port 22). Mac dinh 0.0.0.0/0 CHI de lab chay duoc — production phai thu hep ve IP that."
+  description = "CIDR of the admin IP allowed to SSH (port 22). Default 0.0.0.0/0 ONLY so the lab runs — production must narrow to the real IP."
   type        = string
   default     = "0.0.0.0/0"
 }
 
 variable "ssh_key_fingerprint" {
-  description = "Fingerprint cua SSH key da add vao tai khoan DO (doctl compute ssh-key list). De rong neu chi tao droplet de test firewall."
+  description = "Fingerprint of the SSH key added to the DO account (doctl compute ssh-key list). Leave empty to just create droplets to test the firewall."
   type        = string
   default     = ""
 }

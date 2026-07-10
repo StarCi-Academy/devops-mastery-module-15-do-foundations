@@ -1,18 +1,18 @@
-# variables.tf — tham so hoa ten/region de tranh trung khi nhieu hoc vien chung 1 team.
+# variables.tf — parameterize name/region to avoid clashes when many students share one team.
 variable "name_prefix" {
-  description = "Tien to dat truoc ten project / bucket / Spaces key de tranh trung trong cung mot team DO."
+  description = "Prefix placed before the project / bucket / Spaces key names to avoid clashes within the same DO team."
   type        = string
   default     = "starci"
 }
 
 variable "spaces_region" {
-  description = "Region cua Spaces bucket (vd nyc3, sgp1). Spaces la object storage tuong thich S3 API."
+  description = "Region of the Spaces bucket (e.g. nyc3, sgp1). Spaces is S3-compatible object storage."
   type        = string
   default     = "sgp1"
 }
 
 variable "project_environment" {
-  description = "Giai doan trien khai cua project. DO chi cho 3 gia tri: Development, Staging, Production."
+  description = "Deployment stage of the project. DO allows only 3 values: Development, Staging, Production."
   type        = string
   default     = "Development"
 }

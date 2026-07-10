@@ -1,21 +1,21 @@
 # =========================================================================
-# DO ACCESS CONTROL THUC TE — 3 be mat (doi chieu thang voi IAM AWS):
-#   1. PAT scope        -> CREDENTIAL (env DIGITALOCEAN_TOKEN), KHONG o trong file nay.
-#   2. Spaces key grant -> digitalocean_spaces_key {grant{bucket,permission}} duoi day.
-#   3. Project          -> digitalocean_project + project_resources: GOM NHOM hanh chinh.
-# DO KHONG co: assume-role, federation, org SCP, permission boundary, KMS rieng.
+# DO'S REAL ACCESS CONTROL — 3 surfaces (side by side with AWS IAM):
+#   1. PAT scope        -> a CREDENTIAL (env DIGITALOCEAN_TOKEN), NOT in this file.
+#   2. Spaces key grant -> digitalocean_spaces_key {grant{bucket,permission}} below.
+#   3. Project          -> digitalocean_project + project_resources: ADMINISTRATIVE grouping.
+# DO has NONE of: assume-role, federation, org SCP, permission boundary, dedicated KMS.
 # =========================================================================
 
 # -------------------------------------------------------------------------
-# SPACES BUCKET — object storage tuong thich S3 API. Day la TAI NGUYEN ma
-# Spaces key se duoc grant quyen len. Tao 2 bucket de minh hoa grant theo bucket.
+# SPACES BUCKET — S3-compatible object storage. These are the RESOURCES a
+# Spaces key is granted access to. Two buckets to demonstrate per-bucket grants.
 # -------------------------------------------------------------------------
 resource "digitalocean_spaces_bucket" "reports" {
   name   = "${var.name_prefix}-reports"
   region = var.spaces_region
   acl    = "private"
 
-  # force_destroy=true de lab destroy duoc ngay ca khi bucket con object.
+  # force_destroy=true so the lab can destroy even when the bucket still holds objects.
   force_destroy = true
 }
 
@@ -27,11 +27,11 @@ resource "digitalocean_spaces_bucket" "archive" {
 }
 
 # -------------------------------------------------------------------------
-# SPACES KEY #1 — grant least-privilege: CHI read len dung bucket "reports".
-# Day la be mat access-control THAT cua DO cho object storage: mot Spaces key
-# rieng (access_key + secret_key) co the bi rang vao TUNG bucket voi tung muc
-# permission. KHAC AWS: khong co IAM policy JSON, khong co condition key — chi
-# co bo ba {bucket, permission} voi permission thuoc {read, readwrite, fullaccess}.
+# SPACES KEY #1 — least-privilege grant: read ONLY on exactly the "reports" bucket.
+# This is DO's REAL object-storage access-control surface: a dedicated Spaces key
+# (access_key + secret_key) can be bound to EACH bucket at a given permission
+# level. Unlike AWS: no IAM policy JSON, no condition key — only the
+# {bucket, permission} triple, with permission in {read, readwrite, fullaccess}.
 # -------------------------------------------------------------------------
 resource "digitalocean_spaces_key" "reports_readonly" {
   name = "${var.name_prefix}-reports-readonly"
@@ -43,9 +43,9 @@ resource "digitalocean_spaces_key" "reports_readonly" {
 }
 
 # -------------------------------------------------------------------------
-# SPACES KEY #2 — grant readwrite len bucket "archive" (ghi backup), VA read
-# len bucket "reports". Mot key co the mang NHIEU grant block, moi grant rang
-# vao mot bucket. Day la cach DO lam "least-privilege per bucket".
+# SPACES KEY #2 — readwrite grant on the "archive" bucket (writing backups) AND
+# read on the "reports" bucket. One key can carry MULTIPLE grant blocks, each
+# bound to one bucket. This is how DO does "least-privilege per bucket".
 # -------------------------------------------------------------------------
 resource "digitalocean_spaces_key" "archive_writer" {
   name = "${var.name_prefix}-archive-writer"
@@ -62,9 +62,10 @@ resource "digitalocean_spaces_key" "archive_writer" {
 }
 
 # -------------------------------------------------------------------------
-# SPACES KEY #3 — fullaccess: theo Registry, permission "fullaccess" thi
-# bucket PHAI la chuoi RONG ("") -> key co quyen len TOAN BO Spaces. Day la
-# "khong least-privilege" — de doi chieu voi key #1/#2 bi gioi han theo bucket.
+# SPACES KEY #3 — fullaccess: per the Registry, when permission is "fullaccess"
+# the bucket MUST be an EMPTY string ("") -> the key has access to ALL of Spaces.
+# This is the "not least-privilege" case — for contrast with keys #1/#2 that are
+# bucket-scoped.
 # -------------------------------------------------------------------------
 resource "digitalocean_spaces_key" "full_access" {
   name = "${var.name_prefix}-spaces-fullaccess"
@@ -76,21 +77,22 @@ resource "digitalocean_spaces_key" "full_access" {
 }
 
 # -------------------------------------------------------------------------
-# PROJECT — GOM NHOM HANH CHINH. Day KHONG phai security boundary: mot project
-# chi gom resource lai cho de quan ly/billing/audit, KHONG cap hay tu choi quyen.
-# environment chi nhan {Development, Staging, Production}. is_default mac dinh false.
+# PROJECT — ADMINISTRATIVE grouping. This is NOT a security boundary: a project
+# merely groups resources for easier management/billing/audit, it does NOT grant
+# or deny permissions. environment accepts only {Development, Staging, Production}.
+# is_default defaults to false.
 # -------------------------------------------------------------------------
 resource "digitalocean_project" "lab" {
   name        = "${var.name_prefix}-foundations-lab"
-  description = "Lab project: nhom nhom hanh chinh cac resource cua bai DO foundations."
+  description = "Lab project: administrative grouping of the DO foundations lesson resources."
   purpose     = "Class project / Educational purposes"
   environment = var.project_environment
 }
 
 # -------------------------------------------------------------------------
-# PROJECT_RESOURCES — gan resource (qua URN) vao project. Tach rieng khoi
-# digitalocean_project de gan resource MA project co the duoc quan ly noi khac.
-# Spaces bucket export attribute `urn` dung lam phan tu trong `resources`.
+# PROJECT_RESOURCES — attach resources (by URN) to a project. Kept separate from
+# digitalocean_project so it can attach resources to a project THAT may be managed
+# elsewhere. A Spaces bucket exports a `urn` attribute used as an element of `resources`.
 # -------------------------------------------------------------------------
 resource "digitalocean_project_resources" "lab_buckets" {
   project = digitalocean_project.lab.id

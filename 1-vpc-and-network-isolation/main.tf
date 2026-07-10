@@ -1,36 +1,31 @@
 # =========================================================================
-# DO NETWORK ISOLATION — SU THAT trung thuc doi chieu voi AWS VPC:
-#   - DO VPC = MOT private network per-region voi DUY NHAT mot CIDR. Het.
-#   - KHONG co subnet rieng: moi resource trong VPC dung chung dai IP cua VPC.
-#   - KHONG co Availability Zone tach biet de chia subnet theo AZ nhu AWS.
-#   - KHONG co route table thu cong / Internet Gateway / NAT Gateway resource:
-#     moi droplet co san NIC public (eth0) de ra internet, va NIC private (eth1)
-#     de noi nhau trong VPC. DO tu lo routing — ban KHONG khai bao route.
-#   - "Network isolation" = dat resource vao cung VPC; chan traffic = Cloud Firewall (bai sau).
+# DO NETWORK ISOLATION — the honest truth compared to an AWS VPC:
+#   - A DO VPC = ONE per-region private network with exactly ONE CIDR. That's it.
+#   - NO separate subnet: every resource in the VPC shares the VPC's IP range.
+#   - NO separate Availability Zone to split subnets by AZ like AWS.
+#   - NO manual route table / Internet Gateway / NAT Gateway resource:
+#     every droplet gets a public NIC (eth0) for the internet and a private NIC (eth1)
+#     to talk inside the VPC. DO handles routing — you do NOT declare routes.
+#   - "Network isolation" = put resources in the same VPC; blocking traffic = Cloud Firewall (later lesson).
 # =========================================================================
 
-# -------------------------------------------------------------------------
-# DEFAULT VPC (data source) — MOI region cua DO co san MOT default VPC.
-# Bat ky droplet nao KHONG chi dinh vpc_uuid se roi vao default VPC cua region do.
-# Ta doc no qua data source de QUAN SAT: attribute `default = true` va xem CIDR
-# ma DO tu cap (thuong /20). Day la doi chieu voi VPC tu tao ben duoi.
-# -------------------------------------------------------------------------
+# EVERY DO region has ONE default VPC. A droplet that does NOT specify vpc_uuid
+# will land in this default VPC. Passing `region` -> data source returns the default VPC.
 data "digitalocean_vpc" "default" {
-  # Truyen `region` -> data source tra ve DEFAULT VPC cua region do (theo Registry).
   region = var.region
 }
 
 # -------------------------------------------------------------------------
-# CUSTOM VPC — VPC tu tao voi CIDR do MINH chon. Theo Registry resource
-# digitalocean_vpc: chi co 4 argument (name, region Required; description,
-# ip_range Optional). KHONG he co subnet block, KHONG az, KHONG route — vi DO
-# khong co cac khai niem do o tang VPC.
-#   - name     (Required): duy nhat trong account, chi alphanumeric/dash/period.
-#   - region   (Required): VPC la per-region, khong cross-region.
-#   - ip_range (Optional): neu BO TRONG, DO TU cap mot dai khong overlap. O day ta
-#                          chi dinh tuong minh /24 de kiem soat dia chi. RFC1918,
-#                          khong lon hon /16, khong nho hon /24.
-#   - description (Optional): mo ta tu do <= 255 ky tu.
+# CUSTOM VPC — a VPC created with a CIDR YOU choose. Per the Registry resource
+# digitalocean_vpc: only 4 arguments (name, region Required; description,
+# ip_range Optional). NO subnet block, NO az, NO route — because DO has none
+# of those concepts at the VPC layer.
+#   - name     (Required): unique within the account, only alphanumeric/dash/period.
+#   - region   (Required): a VPC is per-region, not cross-region.
+#   - ip_range (Optional): if OMITTED, DO auto-assigns a non-overlapping range. Here we
+#                          set /24 explicitly to control addressing. RFC1918,
+#                          no larger than /16, no smaller than /24.
+#   - description (Optional): free-form text <= 255 characters.
 # -------------------------------------------------------------------------
 resource "digitalocean_vpc" "lab" {
   name        = "${var.name_prefix}-lab-vpc"
@@ -40,13 +35,13 @@ resource "digitalocean_vpc" "lab" {
 }
 
 # -------------------------------------------------------------------------
-# 2 DROPLET trong CUSTOM VPC — gan vao VPC qua argument `vpc_uuid` (theo Registry
-# resource digitalocean_droplet). Day la CACH DUY NHAT de isolate network o DO:
-# tham chieu vpc_uuid = digitalocean_vpc.lab.id. Hai droplet cung VPC se noi nhau
-# qua private IP (eth1) ma KHONG di qua internet.
-#   - vpc_uuid: neu BO TRONG, droplet roi vao DEFAULT VPC cua region (xem data source).
-#   - ipv4_address_private (export): private IP DO cap trong dai cua VPC.
-# Luu y: ssh_keys chi gan khi co fingerprint (cho phep fmt/validate offline khi rong).
+# 2 DROPLETS in the CUSTOM VPC — attached to the VPC via the `vpc_uuid` argument
+# (per the Registry resource digitalocean_droplet). This is the ONLY way to isolate
+# a network on DO: reference vpc_uuid = digitalocean_vpc.lab.id. Two droplets in the
+# same VPC talk over their private IP (eth1) WITHOUT crossing the internet.
+#   - vpc_uuid: if OMITTED, the droplet lands in the region's DEFAULT VPC (see data source).
+#   - ipv4_address_private (export): the private IP DO assigns within the VPC range.
+# Note: ssh_keys is attached only when a fingerprint exists (lets fmt/validate run offline when empty).
 # -------------------------------------------------------------------------
 resource "digitalocean_droplet" "web" {
   count = 2
